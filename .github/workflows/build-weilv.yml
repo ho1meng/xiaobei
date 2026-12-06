@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: weilv-image
+  group: weilv-image-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -37,8 +37,13 @@ jobs:
           set -euo pipefail
           source openclaw.version
           [[ "$OPENCLAW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          git -c credential.helper= -c core.askPass=/usr/bin/false clone https://github.com/openclaw/openclaw.git openclaw
-          git -c credential.helper= -C openclaw checkout "$OPENCLAW_COMMIT"
+          # patches/apply.sh applies exact patches against this commit, so its
+          # working-tree blobs and index are sufficient; no historical clone.
+          git -c credential.helper= init openclaw
+          git -c credential.helper= -C openclaw remote add origin https://github.com/openclaw/openclaw.git
+          git -c credential.helper= -c core.askPass=/usr/bin/false -C openclaw fetch --depth=1 --no-tags origin "$OPENCLAW_COMMIT"
+          git -c credential.helper= -C openclaw checkout --detach FETCH_HEAD
+          test "$(git -C openclaw rev-parse HEAD)" = "$OPENCLAW_COMMIT"
       - name: Build reviewed base and enterprise overlay
         shell: bash
         run: |
