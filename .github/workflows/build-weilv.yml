@@ -1,0 +1,73 @@
+name: Build WEILV Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weilv-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: credential.helper
+      GIT_CONFIG_VALUE_0: ''
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_ASKPASS: /usr/bin/false
+      SSH_ASKPASS: /usr/bin/false
+      SSH_AUTH_SOCK: ''
+    steps:
+      - name: Checkout this Fork without persisted authentication
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify instance initialization and resource configuration
+        run: python3 -B -m unittest discover -s test/weilv -v
+      - name: Prepare pinned engine source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source openclaw.version
+          [[ "$OPENCLAW_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git -c credential.helper= -c core.askPass=/usr/bin/false clone https://github.com/openclaw/openclaw.git openclaw
+          git -c credential.helper= -C openclaw checkout "$OPENCLAW_COMMIT"
+      - name: Build reviewed base and enterprise overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --build-arg NPM_REGISTRY=https://registry.npmjs.org -f docker/Dockerfile -t xiaobei:weilv-base .
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -f deploy/weilv/Dockerfile -t "xiaobei:weilv-$GITHUB_SHA" .
+      - name: Smoke test with production container restrictions
+        env:
+          WEILV_TEST_IMAGE: xiaobei:weilv-${{ github.sha }}
+        run: python3 -B deploy/weilv/smoke.py
+      - name: Package without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p image-output
+          docker save "xiaobei:weilv-$GITHUB_SHA" | zstd -T1 -3 -o image-output/xiaobei-image.tar.zst
+          split -b 1500m -d image-output/xiaobei-image.tar.zst image-output/xiaobei-image.tar.zst.part-
+          docker image inspect --format '{{.Id}}' "xiaobei:weilv-$GITHUB_SHA" > image-output/image-id.txt
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path('image-output')
+          (p/'provenance.json').write_text(json.dumps({'repository':os.environ['GITHUB_REPOSITORY'],'sourceCommit':os.environ['GITHUB_SHA'],'image':'xiaobei:weilv-'+os.environ['GITHUB_SHA'],'imageId':(p/'image-id.txt').read_text().strip(),'runtimeSmokePassed':True,'modelVerified':False,'platformAccountsVerified':False,'inquiryConnectorVerified':False,'tasksActivated':False},indent=2)+'\n')
+          PY
+          cd image-output
+          sha256sum xiaobei-image.tar.zst.part-* provenance.json > SHA256SUMS
+      - name: Publish verified candidate to this Fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "weilv-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "WEILV isolated image $GITHUB_SHA" --notes-file deploy/weilv/README.zh-CN.md image-output/xiaobei-image.tar.zst.part-* image-output/SHA256SUMS image-output/provenance.json deploy/weilv/compose.json
