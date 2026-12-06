@@ -54,6 +54,28 @@ class RuntimeTests(unittest.TestCase):
         after = {p.relative_to(self.state): p.read_bytes() for p in self.state.rglob("*") if p.is_file()}
         self.assertEqual(before, after)
 
+    def test_custom_model_uses_only_project_secret_reference(self):
+        model = RUNTIME.model_settings({"XIAOBEI_MODEL_BASE_URL": "https://example.test/v1",
+            "XIAOBEI_MODEL_ID": "gpt-6.1-sol", "XIAOBEI_MODEL_API_KEY": "test-secret-never-persist"})
+        RUNTIME.initialize(self.state, self.seed, self.overlay, model)
+        raw = (self.state / "openclaw.json").read_text()
+        self.assertNotIn("test-secret-never-persist", raw)
+        config = json.loads(raw)
+        self.assertEqual(set(config["models"]["providers"]), {"weilv-custom"})
+        self.assertEqual(config["models"]["providers"]["weilv-custom"]["apiKey"], "${XIAOBEI_MODEL_API_KEY}")
+        self.assertEqual(config["agents"]["defaults"]["model"], {"primary": "weilv-custom/gpt-6.1-sol", "fallbacks": []})
+        self.assertTrue(all(agent["model"]["primary"] == "weilv-custom/gpt-6.1-sol" for agent in config["agents"]["entries"].values()))
+        before = (self.state / "openclaw.json").read_bytes()
+        RUNTIME.initialize(self.state, self.seed, self.overlay, {"baseUrl": "https://changed.test/v1", "id": "different"})
+        self.assertEqual((self.state / "openclaw.json").read_bytes(), before)
+
+    def test_missing_partial_or_unsafe_model_settings_are_rejected(self):
+        for values in ({}, {"XIAOBEI_MODEL_API_KEY": "test"},
+            {"XIAOBEI_MODEL_BASE_URL": "http://example.test/v1", "XIAOBEI_MODEL_ID": "model", "XIAOBEI_MODEL_API_KEY": "test"},
+            {"XIAOBEI_MODEL_BASE_URL": "https://user:pass@example.test/v1", "XIAOBEI_MODEL_ID": "model", "XIAOBEI_MODEL_API_KEY": "test"}):
+            with self.assertRaises(ValueError):
+                RUNTIME.model_settings(values)
+
     def test_foreign_nonempty_and_partial_states_are_rejected(self):
         sentinel = self.state / "do-not-touch"
         sentinel.write_text("existing data")
