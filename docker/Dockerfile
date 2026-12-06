@@ -34,6 +34,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
     OPENCLAW_STATE_DIR=/root/.openclaw \
     NPM_CONFIG_REGISTRY=${NPM_REGISTRY} \
     CONTAINER=true
+
+# Network Git commands must never consult system/global credential helpers.
+ENV GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false SSH_ASKPASS=/usr/bin/false \
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0="" \
+    SSH_AUTH_SOCK=""
 # APT 源走阿里云（debian 源不论海内外都快），npm registry 由 ARG 控制
 
 # 阿里云 APT 源加速（与裸机 install.sh 同源）
@@ -115,6 +121,11 @@ RUN grep -q "BOOTSTRAP_CHAIN_EXIT=0" /opt/xiaobei/.bootstrap-log
 # Stage 2: runtime（瘦运行镜像，从 build 拷 immutable 层）
 # ════════════════════════════════════════════════════════════════════
 FROM node:${XIAOBEI_NODE_VERSION}-bookworm
+
+ENV GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+    GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false SSH_ASKPASS=/usr/bin/false \
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0="" \
+    SSH_AUTH_SOCK=""
 
 ENV PATH="/opt/xiaobei/tools/python/bin:${PATH}" \
     VIRTUAL_ENV=/opt/xiaobei/tools/python \
