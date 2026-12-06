@@ -12,7 +12,9 @@
 
 ## 私有运行配置
 
-在实例目录创建权限 0600 的 `runtime.env`，仅配置本项目的 `AWK_API_KEY`。`image.env` 只包含已核验的 `XIAOBEI_IMAGE=xiaobei:weilv-<commit>`。Compose 的 `env_file` 读取固定文件，避免 shell 或全局同名 token 覆盖它。不要把整个网站 env 复制进来。
+在实例目录创建权限 0600 的 `runtime.env`，配置本项目的 `XIAOBEI_MODEL_BASE_URL`、`XIAOBEI_MODEL_ID`、`XIAOBEI_MODEL_API_KEY`。当前指定接口为 `https://api.muzeai.top/v1`，模型为 `gpt-6.1-sol`，通过 OpenAI Chat Completions 协议接入。所有 crew 的默认模型均指向该模型，不配置其他供应商后备；JSON 只保存密钥变量引用。65536 上下文和 8192 输出是本实例的使用预算，不代表供应商最大能力。未配置自定义模型时，才支持原有 `AWK_API_KEY` 配置。
+
+`image.env` 只包含已核验的 `XIAOBEI_IMAGE=xiaobei:weilv-<commit>`。Compose 的 `env_file` 读取固定文件，避免 shell 或全局同名 token 覆盖它。不要把整个网站 env 复制进来。第一方询盘接入使用专用 `INQUIRY_AUTOMATION_URL` 和 `INQUIRY_AUTOMATION_TOKEN`，不能传入网站部署凭据。
 
 ```bash
 env -i PATH=/usr/local/bin:/usr/bin:/bin docker compose --env-file ./image.env -f ./compose.json config --quiet

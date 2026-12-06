@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 image = os.environ["WEILV_TEST_IMAGE"]
 if not image.startswith("xiaobei:weilv-"):
     raise SystemExit("expected a locally built WEILV image")
-for path, content in [(ROOT / "runtime.env", "AWK_API_KEY=ci-dummy-not-a-real-key\n"), (ROOT / "image.env", "XIAOBEI_IMAGE=" + image + "\n")]:
+for path, content in [(ROOT / "runtime.env", "XIAOBEI_MODEL_BASE_URL=https://api.muzeai.top/v1\nXIAOBEI_MODEL_ID=gpt-6.1-sol\nXIAOBEI_MODEL_API_KEY=ci-dummy-not-a-real-key\n"), (ROOT / "image.env", "XIAOBEI_IMAGE=" + image + "\n")]:
     with path.open("x") as stream:
         os.chmod(path, 0o600)
         stream.write(content)
