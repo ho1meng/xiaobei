@@ -1,0 +1,96 @@
+{
+  "name": "xiaobei-weilv",
+  "services": {
+    "xiaobei": {
+      "image": "${XIAOBEI_IMAGE:?Set the verified image in image.env}",
+      "restart": "unless-stopped",
+      "init": true,
+      "env_file": [
+        "./runtime.env"
+      ],
+      "environment": {
+        "WEILV_INSTANCE": "weilv-20261206-v1",
+        "TZ": "Asia/Shanghai"
+      },
+      "ports": [
+        "127.0.0.1:18789:18789",
+        "127.0.0.1:6080:6080"
+      ],
+      "cpus": 1.5,
+      "mem_limit": "3072m",
+      "memswap_limit": "3072m",
+      "pids_limit": 512,
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "read_only": true,
+      "shm_size": "256m",
+      "tmpfs": [
+        "/tmp:rw,nosuid,size=536870912",
+        "/run:rw,nosuid,size=16777216",
+        "/root/.cache:rw,nosuid,size=67108864",
+        "/root/.fluxbox:rw,nosuid,size=8388608",
+        "/root/.config:rw,nosuid,size=8388608"
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "xiaobei-openclaw",
+          "target": "/root/.openclaw",
+          "volume": {
+            "nocopy": true
+          }
+        },
+        {
+          "type": "volume",
+          "source": "xiaobei-browser",
+          "target": "/root/.camoufox-cli/profiles",
+          "volume": {
+            "nocopy": true
+          }
+        }
+      ],
+      "networks": [
+        "xiaobei-net"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "--max-time",
+          "5",
+          "http://127.0.0.1:18789/healthz"
+        ],
+        "interval": "30s",
+        "timeout": "7s",
+        "retries": 3,
+        "start_period": "120s"
+      }
+    }
+  },
+  "networks": {
+    "xiaobei-net": {
+      "name": "xiaobei-weilv",
+      "driver": "bridge"
+    }
+  },
+  "volumes": {
+    "xiaobei-openclaw": {
+      "name": "xiaobei-weilv-openclaw"
+    },
+    "xiaobei-browser": {
+      "name": "xiaobei-weilv-browser"
+    }
+  }
+}
