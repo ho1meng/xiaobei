@@ -21,6 +21,25 @@ def run(args):
     return subprocess.check_output(args, text=True).strip()
 
 
+def startup_diagnostics(container):
+    # This container is created by this CI job with a dummy key and no platform
+    # sessions. Read bounded startup logs only, never registry JSON or env files.
+    program = r'''
+from pathlib import Path
+root = Path('/root/.camoufox-cli/profiles')
+logs = sorted(root.glob('runtime/v1/*/*.log'), key=lambda p: p.stat().st_mtime)[-4:]
+logs += [Path('/tmp/xiaobei-xvfb.log'), Path('/tmp/xiaobei-fluxbox.log')]
+for path in logs:
+    if path.is_file() and not path.is_symlink():
+        with path.open('rb') as stream:
+            stream.seek(max(0, path.stat().st_size - 16000))
+            text = stream.read(16000).decode('utf-8', errors='replace')
+        print('\nCI startup log: ' + str(path) + '\n' + text)
+'''
+    subprocess.run(["docker", "exec", container, "python3", "-c", program], check=False, timeout=20)
+
+
+container = None
 try:
     subprocess.run(compose + ["config", "--quiet"], check=True)
     subprocess.run(compose + ["up", "-d", "--no-build"], check=True)
@@ -48,6 +67,7 @@ try:
         "xiaobei-weilv-openclaw": "/root/.openclaw",
         "xiaobei-weilv-browser": "/root/.camoufox-cli/profiles",
     }
+    subprocess.run(["docker", "exec", container, "test", "-d", "/root/.camoufox"], check=True)
     cli = ["docker", "exec", container, "node", "/opt/xiaobei/browser/dist/cli.js", "--session", "ci-smoke", "--no-geoip"]
     subprocess.run(cli + ["start", "--json"], check=True)
     subprocess.run(cli + ["open", "about:blank", "--json"], check=True)
@@ -55,6 +75,8 @@ try:
     subprocess.run(cli + ["stop", "--json"], check=True)
     print("WEILV gateway, default container isolation and browser checks passed. Model/account/inquiry checks remain separate.")
 except Exception:
+    if container:
+        startup_diagnostics(container)
     subprocess.run(compose + ["logs", "--tail", "100"], check=False)
     raise
 finally:
