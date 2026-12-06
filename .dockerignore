@@ -18,3 +18,7 @@ tmp
 *.log
 docs/
 test/
+deploy/weilv/runtime.env
+deploy/weilv/image.env
+deploy/weilv/*.tar
+deploy/weilv/*.tar.zst*
