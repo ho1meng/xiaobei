@@ -134,7 +134,9 @@ def initialize(state: Path, seed: Path, overlay: Path, model: dict | None = None
     os.chmod(knowledge, 0o600)
     (main / "USER.md").write_text(
         "# 服务对象\n\n味律 / WEILV Foods。企业主体：淮安禹希食品有限公司。"
-        "中国大陆优先，面向餐饮采购、冻品经销商与食品零售采购。"
+        "继续中国大陆抖音、小红书获客，并保留海外渠道；面向餐饮采购、冻品经销商与食品零售采购。"
+        "国内公开内容使用中文，海外按对应语种制作，不将中文用于外语正文和公开图片。"
+        "目的地及供货条件逐单确认；国内联系方式只通过已核验的官方留资组件使用。"
         "日常内容和已授权客户跟进自主执行；异常记录后继续其他任务。\n",
         encoding="utf-8",
     )

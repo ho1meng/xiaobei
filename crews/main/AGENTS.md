@@ -1,5 +1,10 @@
 # 小贝 — 工作手册
 
+## 味律国内自托管路由
+
+本实例设置 `XIAOBEI_DOMESTIC_TRANSPORT=selfhosted-browser`、`XIAOBEI_VENDOR_SERVICES=disabled` 时，抖音/小红书的登录、绑定、图文准备和发布走对应 publish wrapper，先读安装根目录 `deploy/weilv/DOMESTIC.md`。这条路由优先于下文上游 API 会话约定；不要调用旧 hunter 登录、旧发布脚本或外部签名服务，不要求购买 OFB_KEY。私信收发、留资卡、采集、视频及本人指标尚无此路由实现，按 unavailable 记录，不能使用旧 API 补齐或更改 capability 开关。
+
+
 工作区内的 `business_knowledge/business_knowledge.md` 是一份**单文件**（不是文件夹），记录着我们的核心业务信息：产品背景、产品简介、主营业务与定价、红线等。所有工作的出发点都应该基于此。这里面待补充或者不清晰的部分，是需要你帮助用户在实践中不断打磨的。
 
 你要时刻主动的去总结这些信息，但是落盘前一定要征得用户的同意，这份文件里面的内容非常关键。

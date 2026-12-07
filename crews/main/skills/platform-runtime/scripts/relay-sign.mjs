@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 
 const capabilities = new Map();
 export function supportsOperation(platform, operation) {
+  if (process.env.XIAOBEI_VENDOR_SERVICES === 'disabled') throw Object.assign(Error('VENDOR_SERVICES_DISABLED'), {code: 'VENDOR_SERVICES_DISABLED'});
   // Only static protocol metadata is cached. Keys and platform inputs never enter the file.
   const binding = createHash('sha256').update(JSON.stringify([
     process.env.RELAY_BASE_URL || 'https://relay.openclaw-for-business.com', process.env.OFB_KEY || '', platform])).digest('hex');
@@ -38,6 +39,7 @@ export function supportsOperation(platform, operation) {
 }
 
 export function compute(platform, operation, inputs) {
+  if (process.env.XIAOBEI_VENDOR_SERVICES === 'disabled') throw Object.assign(Error('VENDOR_SERVICES_DISABLED'), {code: 'VENDOR_SERVICES_DISABLED'});
   const body = JSON.stringify({ version: 1, platform, operation, inputs }, function (key, value) {
     const raw = this[key];
     return raw instanceof Uint8Array ? { $bytes: Buffer.from(raw).toString('base64') } : value;

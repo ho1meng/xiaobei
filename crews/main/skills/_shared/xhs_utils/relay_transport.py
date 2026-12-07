@@ -31,6 +31,8 @@ def budget(action, base, key, **extra):
 
 
 def post(url, *, key, request, **kwargs):
+    if os.environ.get('XIAOBEI_VENDOR_SERVICES') == 'disabled':
+        raise RuntimeError('VENDOR_SERVICES_DISABLED')
     for attempt in range(2):
         budget('acquire', url, key)
         response = request(url, **kwargs)

@@ -36,6 +36,8 @@ class XhsRelayError(RuntimeError):
 
 
 def compute(profile: str, operation: str, inputs: dict[str, Any]) -> dict[str, Any]:
+    if os.environ.get('XIAOBEI_VENDOR_SERVICES') == 'disabled':
+        raise XhsRelayError('VENDOR_SERVICES_DISABLED')
     if profile not in {'pc', 'creator'}:
         raise ValueError('unsupported XHS profile')
     key = os.environ.get('OFB_KEY')

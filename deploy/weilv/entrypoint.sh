@@ -7,6 +7,9 @@ export PATH="/root/.openclaw/bin:/opt/xiaobei/tools/python/bin:/usr/local/bin:/u
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 DISPLAY=:99
 python /opt/xiaobei/deploy/weilv/runtime.py
 install -d -m 700 "$XIAOBEI_BROWSER_HOME"
+# Firefox initializes its application profile service even for the SDK's
+# temporary GPU probe. Keep that service's writable data inside this instance.
+install -d -m 700 "$MOZ_APP_DATA" "$MOZ_LOCAL_APP_DATA"
 Xvfb :99 -screen 0 1280x800x24 -ac >/tmp/xiaobei-xvfb.log 2>&1 &
 for attempt in {1..20}; do
   if xdpyinfo -display :99 >/dev/null 2>&1; then break; fi

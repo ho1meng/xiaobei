@@ -4,6 +4,7 @@ import { acquireBudget, observeBudget, keyHash, retryDelay } from './relay-budge
 // 独立进程承接同步调用；凭据只经环境和请求头传递，不进入命令行或日志。
 let result;
 try {
+  if (process.env.XIAOBEI_VENDOR_SERVICES === 'disabled') throw Error('VENDOR_SERVICES_DISABLED');
   const body = readFileSync(0, 'utf8');
   if (Buffer.byteLength(body) > 512 * 1024) throw Error('INVALID_INPUT');
   const key = process.env.OFB_KEY;
@@ -37,7 +38,7 @@ try {
       ...(response.status === 429 ? { retry_after_seconds: Math.ceil(retryDelay(response.headers) / 1000) } : {}) };
   } else result = { success: true, data: value.data };
 } catch (error) {
-  result = { success: false, error: ['OFB_KEY_MISSING', 'RELAY_URL_INVALID', 'INVALID_INPUT', 'RELAY_RATE_LIMITED'].includes(error.message) ? error.message : 'SIGN_UNAVAILABLE',
+  result = { success: false, error: ['VENDOR_SERVICES_DISABLED', 'OFB_KEY_MISSING', 'RELAY_URL_INVALID', 'INVALID_INPUT', 'RELAY_RATE_LIMITED'].includes(error.message) ? error.message : 'SIGN_UNAVAILABLE',
     ...(error.retryAfterSeconds ? { retry_after_seconds: error.retryAfterSeconds } : {}),
     reason: error.name === 'TimeoutError' || error.name === 'AbortError' ? 'timeout' : error instanceof TypeError ? 'connection' : 'response_or_budget' };
 }

@@ -8,6 +8,8 @@ metadata:
 
 # 抖音账号运营专家
 
+`XIAOBEI_DOMESTIC_TRANSPORT=selfhosted-browser` 时，发布与登录优先读对应发布工具的“味律自托管入口”及安装根目录 `deploy/weilv/DOMESTIC.md`，按该入口新命令执行；不使用本包下文的旧 HTTP 会话、登录和发布编排。缺少的取数与互动保持不可用，不退回供应方服务。
+
 ## 预设 Workflow
 
 整活直接走对应 workflow：

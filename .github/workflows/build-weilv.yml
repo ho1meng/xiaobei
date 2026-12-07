@@ -30,7 +30,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify instance initialization and resource configuration
-        run: python3 -B -m unittest discover -s test/weilv -v
+        run: |
+          python3 -B -m unittest discover -s test/weilv -v
+          node --test test/weilv/domestic-dom.test.mjs
+      - name: Preflight pinned browser with production restrictions
+        env:
+          WEILV_BROWSER_TEST_IMAGE: xiaobei:weilv-browser-preflight-${{ github.sha }}
+        run: |
+          docker build -f deploy/weilv/browser-preflight.Dockerfile -t "$WEILV_BROWSER_TEST_IMAGE" .
+          python3 -B deploy/weilv/browser_preflight.py
       - name: Prepare pinned engine source
         shell: bash
         run: |
@@ -65,7 +73,7 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib
           p=pathlib.Path('image-output')
-          (p/'provenance.json').write_text(json.dumps({'repository':os.environ['GITHUB_REPOSITORY'],'sourceCommit':os.environ['GITHUB_SHA'],'image':'xiaobei:weilv-'+os.environ['GITHUB_SHA'],'imageId':(p/'image-id.txt').read_text().strip(),'runtimeSmokePassed':True,'modelVerified':False,'platformAccountsVerified':False,'inquiryConnectorVerified':False,'tasksActivated':False},indent=2)+'\n')
+          (p/'provenance.json').write_text(json.dumps({'repository':os.environ['GITHUB_REPOSITORY'],'sourceCommit':os.environ['GITHUB_SHA'],'image':'xiaobei:weilv-'+os.environ['GITHUB_SHA'],'imageId':(p/'image-id.txt').read_text().strip(),'runtimeSmokePassed':True,'domesticTransport':'selfhosted-browser','vendorServicesAllowed':False,'browserDomFixtureSmokePassed':True,'modelVerified':False,'platformAccountsVerified':False,'inquiryConnectorVerified':False,'tasksActivated':False},indent=2)+'\n')
           PY
           cd image-output
           sha256sum xiaobei-image.tar.zst.part-* provenance.json > SHA256SUMS

@@ -8,7 +8,13 @@ browser/data/*.xpi
 browser/data/*.mmdb.json
 
 # default ignore
-/test/
+/test/*
+!/test/weilv/
+/test/weilv/*
+!/test/weilv/test_runtime.py
+!/test/weilv/test_domestic.py
+!/test/weilv/domestic-dom.test.mjs
+!/test/weilv/browser-dom-smoke.mjs
 /shelf/
 /workspace.xml
 /tmp

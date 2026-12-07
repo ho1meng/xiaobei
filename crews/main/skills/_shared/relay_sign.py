@@ -68,6 +68,8 @@ def _douyin_context(profile, operation, inputs):
 
 
 def _ofb_key() -> str:
+    if os.environ.get("XIAOBEI_VENDOR_SERVICES") == "disabled":
+        raise RuntimeError("VENDOR_SERVICES_DISABLED")
     key = os.environ.get("OFB_KEY")
     if not key:
         raise RuntimeError(
@@ -78,6 +80,8 @@ def _ofb_key() -> str:
 
 
 def _post(path: str, body: dict, *, context=None, require_object=False) -> Any:
+    if os.environ.get("XIAOBEI_VENDOR_SERVICES") == "disabled":
+        raise RelaySignError("VENDOR_SERVICES_DISABLED")
     try:
         key = _ofb_key()
     except RuntimeError as exc:

@@ -15,6 +15,7 @@ const RELAY_BASE_URL =
 const OFB_KEY = process.env.OFB_KEY;
 
 function assertOfbKey(): string {
+  if (process.env.XIAOBEI_VENDOR_SERVICES === "disabled") throw new Error("VENDOR_SERVICES_DISABLED");
   if (!OFB_KEY) {
     throw new Error(
       "OFB_KEY 未配置。OFB_KEY 是 VIP Club 会员凭证，由 ofb 掌柜签发——请向 ofb 掌柜索取该 key，交由 IT engineer 写入 daemon.env 后重启实例。",

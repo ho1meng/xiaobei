@@ -8,5 +8,11 @@ RUN chmod 0755 /opt/xiaobei/deploy/weilv/entrypoint.sh \
     && python3 -c 'import json,os,pathlib; r=pathlib.Path("/opt/xiaobei"); p=json.loads((r/"browser/assets.lock.json").read_text()); a=pathlib.Path("/root/.camoufox-cli/assets")/(p["version"]+"-"+p["release"]); assert a.is_dir(), "browser assets missing"; os.symlink(a,r/"weilv-browser-assets")'
 ENV XIAOBEI_BROWSER_ASSETS=/opt/xiaobei/weilv-browser-assets \
     XIAOBEI_BROWSER_HOME=/root/.camoufox-cli/profiles \
-    PYTHONDONTWRITEBYTECODE=1
+    MOZ_APP_DATA=/root/.camoufox-cli/profiles/gecko-app-data \
+    MOZ_LOCAL_APP_DATA=/root/.cache/camoufox \
+    PYTHONDONTWRITEBYTECODE=1 \
+    XIAOBEI_VENDOR_SERVICES=disabled \
+    XIAOBEI_DOMESTIC_TRANSPORT=selfhosted-browser \
+    XIAOBEI_DOMESTIC_STATE=/root/.openclaw/weilv-domestic \
+    XIAOBEI_DOMESTIC_WORKSPACE=/root/.openclaw/workspace-main
 ENTRYPOINT ["/bin/bash", "/opt/xiaobei/deploy/weilv/entrypoint.sh"]

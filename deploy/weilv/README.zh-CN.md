@@ -27,6 +27,8 @@ env -i PATH=/usr/local/bin:/usr/bin:/bin docker compose --env-file ./image.env -
 
 ## 运行能力与任务状态
 
+本实例的抖音、小红书图文入口已改为 `selfhosted-browser`；Compose 和镜像禁用供应方签名服务，部署不注入 OFB_KEY。按 [DOMESTIC.md](DOMESTIC.md) 使用新的登录、账号绑定、请求准备及单次提交命令。代码的离线验证不代表实号发布验收；私信收发、留资卡及视频仍不支持这条独立路由。
+
 初始化会关闭未绑定渠道和默认心跳，单任务并发，CPU 上限 1.5 核、内存 3072 MiB、浏览器串行。不挂宿主目录或 Docker socket，不开启 SYS_ADMIN、SYS_PTRACE、host network 或不受限制的 seccomp。
 
 `business-knowledge.md` 是产品事实；`mission.md` 是本实例流程，部署至主工作区。原版 crew 模板保持原有职责。初始化只是准备，不自动建立周期任务或宣称账号已注册。

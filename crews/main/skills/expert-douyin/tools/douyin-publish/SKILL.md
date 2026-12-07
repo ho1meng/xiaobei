@@ -1,9 +1,17 @@
 ---
 name: douyin-publish
-description: 通过统一 API 会话发布抖音视频和原声图文，支持扫码登录、AI 声明、双封面、验证续接与发布结果核查。
+description: 按部署路由使用自托管官方网页或上游 HTTP 模式发布；味律自托管图文支持账号绑定、草稿、单次提交与回执，不需要 OFB_KEY。
 ---
 
 # 抖音发布
+
+## 味律自托管入口
+
+当 `XIAOBEI_DOMESTIC_TRANSPORT=selfhosted-browser` 时，本工具使用官方创作者网页和本实例持久会话，不需要 OFB_KEY。先读安装根目录 `deploy/weilv/DOMESTIC.md`。仅使用 `status`、`login`、`check`、`bind --account-id`、`preview --request-file`、`prepare --request-file`、`publish --id --confirm`、`receipt --id` 等新命令；不要套用下方旧 HTTP 参数。
+
+`prepare` 只上传并填表，`publish` 在已有授权内提交一次。未知结果只核查原回执，不换编号重发。账号 ID、文件哈希、草稿、声明或页面布局不符时停止。当前只实现图文发布；视频、私信、留资卡、采集和取数不因改用网页而自动可用，实际登录与发布必须单独验收。供应方服务禁用时，不运行本手册下方的旧 API 流程，不索取或购买 Key。
+
+以下为未选择自托管入口的上游 HTTP 模式说明。
 
 创作者与采集、互动共用 `douyin-login` 管理的 API 会话，不启动 Camoufox，不读取浏览器 profile，不使用 login-manager。主站与创作者分别维护 token 和证书，工具自动刷新；不要拼接其他账号的 Cookie、UA 或安全材料。
 

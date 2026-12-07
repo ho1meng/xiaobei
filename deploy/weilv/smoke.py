@@ -67,12 +67,24 @@ try:
         "xiaobei-weilv-openclaw": "/root/.openclaw",
         "xiaobei-weilv-browser": "/root/.camoufox-cli/profiles",
     }
+    selected = dict(item.split('=', 1) for item in inspected['Config']['Env'])
+    assert selected['XIAOBEI_VENDOR_SERVICES'] == 'disabled'
+    assert selected['XIAOBEI_DOMESTIC_TRANSPORT'] == 'selfhosted-browser'
+    assert not selected.get('OFB_KEY')
+    for platform in ['douyin', 'xiaohongshu']:
+        status = json.loads(run(['docker','exec',container,'python3','-B',
+            '/opt/xiaobei/deploy/weilv/domestic.py',platform,'status']))
+        assert status['requiresRelay'] is False and status['binding'] is None
+        assert status['implementation']['messageSend'] is False
     subprocess.run(["docker", "exec", container, "test", "-d", "/root/.camoufox"], check=True)
     cli = ["docker", "exec", container, "node", "/opt/xiaobei/browser/dist/cli.js", "--session", "ci-smoke", "--no-geoip"]
     subprocess.run(cli + ["start", "--json"], check=True)
     subprocess.run(cli + ["open", "about:blank", "--json"], check=True)
     subprocess.run(cli + ["snapshot", "--json"], check=True)
     subprocess.run(cli + ["stop", "--json"], check=True)
+    fixture = ROOT.parents[1] / 'test/weilv/browser-dom-smoke.mjs'
+    subprocess.run(['docker','exec','-i',container,'node','--input-type=module','-'],
+                   input=fixture.read_text(), text=True, check=True, timeout=180)
     print("WEILV gateway, default container isolation and browser checks passed. Model/account/inquiry checks remain separate.")
 except Exception:
     if container:

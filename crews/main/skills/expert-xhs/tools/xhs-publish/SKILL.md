@@ -1,9 +1,17 @@
 ---
 name: xhs-publish
-description: 通过 Creator 本地 HTTP 会话发布小红书图文和视频笔记，并管理 Creator 扫码登录。
+description: 按部署路由使用自托管官方网页或上游 HTTP 模式发布；味律自托管图文支持账号绑定、草稿、单次提交与回执，不需要 OFB_KEY。
 ---
 
 # 小红书发布
+
+## 味律自托管入口
+
+当 `XIAOBEI_DOMESTIC_TRANSPORT=selfhosted-browser` 时，本工具使用官方创作者网页和本实例持久会话，不需要 OFB_KEY。先读安装根目录 `deploy/weilv/DOMESTIC.md`。仅使用 `status`、`login`、`check`、`bind --account-id`、`preview --request-file`、`prepare --request-file`、`publish --id --confirm`、`receipt --id` 等新命令；不要套用下方旧 HTTP 参数。
+
+`prepare` 只上传并填表，`publish` 在已有授权内提交一次。未知结果只核查原回执，不换编号重发。账号 ID、文件哈希、草稿、声明或页面布局不符时停止。当前只实现图文发布；视频、私信、留资卡、采集和取数不因改用网页而自动可用，实际登录与发布必须单独验收。供应方服务禁用时，不运行本手册下方的旧 API 流程，不索取或购买 Key。
+
+以下为未选择自托管入口的上游 HTTP 模式说明。
 
 本工具由 `expert-xhs` 的发布 Workflow 调用。客户端负责 Creator HTTP 请求、媒体上传和发布，签名由 OFB Relay 提供（需配置 `OFB_KEY`）；`xhs-engagement` 复用同一登录态。会话存于 `~/.openclaw/logins/xhs-creator-local.json`（0600），Cookie 和会话状态持久化。只要 Cookie 有效，后续命令直接复用，不必每次扫码。
 
