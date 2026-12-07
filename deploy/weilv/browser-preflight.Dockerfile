@@ -15,7 +15,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /opt/xiaobei/browser
 COPY browser /opt/xiaobei/browser
 COPY deploy/weilv/domestic_dom.js /opt/xiaobei/deploy/weilv/domestic_dom.js
-COPY test/weilv/browser-dom-smoke.mjs /opt/xiaobei/test/weilv/browser-dom-smoke.mjs
 # Resolve bundled browser libraries before system libraries in this diagnostic.
 # The following CI step still launches the real browser under production limits.
 RUN npm ci --ignore-scripts --registry=https://registry.npmjs.org \

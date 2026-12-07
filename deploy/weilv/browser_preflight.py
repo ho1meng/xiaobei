@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """CI-only browser check before the expensive complete engine compilation."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -29,9 +30,11 @@ try {
   if (await page.evaluate(()=>1+1)!==2) throw new Error('browser evaluation failed');
   console.log('Pinned browser and SDK probe passed with production resource and filesystem restrictions.');
 } finally { await context.close(); }
-// Run the identical DOM/media fixture before compiling the complete engine.
-await import('/opt/xiaobei/test/weilv/browser-dom-smoke.mjs');
 '''
+# Test sources remain excluded from the Docker build context. Pass the identical
+# fixture as an isolated module through this CI-only Node invocation instead.
+fixture = ROOT.parents[1] / 'test/weilv/browser-dom-smoke.mjs'
+program += "\nawait import('data:text/javascript;base64," + base64.b64encode(fixture.read_bytes()).decode('ascii') + "');\n"
 args=['docker','run','--name','xiaobei-weilv-browser-preflight','--init',
       '--cpus',str(service['cpus']),'--memory',service['mem_limit'],
       '--memory-swap',service['memswap_limit'],'--pids-limit',str(service['pids_limit']),
