@@ -29,6 +29,8 @@ try {
   if (await page.evaluate(()=>1+1)!==2) throw new Error('browser evaluation failed');
   console.log('Pinned browser and SDK probe passed with production resource and filesystem restrictions.');
 } finally { await context.close(); }
+// Run the identical DOM/media fixture before compiling the complete engine.
+await import('/opt/xiaobei/test/weilv/browser-dom-smoke.mjs');
 '''
 args=['docker','run','--name','xiaobei-weilv-browser-preflight','--init',
       '--cpus',str(service['cpus']),'--memory',service['mem_limit'],

@@ -6,7 +6,8 @@ import {createHash} from 'node:crypto';
 import {launchBrowser} from '/opt/xiaobei/browser/dist/driver/sdk.js';
 
 const source = readFileSync('/opt/xiaobei/deploy/weilv/domestic_dom.js', 'utf8');
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0V8AAAAASUVORK5CYII=', 'base64');
+// Keep valid chunk CRCs: Gecko rejects a corrupt IDAT instead of showing media.
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64');
 const browser = await launchBrowser({headless: true});
 const context = await browser.newContext();
 let unexpectedNetwork = 0;
@@ -51,12 +52,13 @@ try {
     assert.equal((await dom('inspect')).accountId, 'fixture-account');
     const watched = await dom('watch-upload');
     await page.locator(watched.selector).setInputFiles({name: 'owned.png', mimeType: 'image/png', buffer: png});
+    await page.locator('.image-item img').evaluate(image => image.decode());
     let ready = false;
     for (let n = 0; n < 50; n++) {
       if ((await dom('upload-status')).ready) { ready = true; break; }
       await new Promise(resolve => setTimeout(resolve, 100));
     }
-    assert.equal(ready, true);
+    assert.equal(ready, true, platform + ' selected bytes and decoded preview must both be ready');
     assert.equal((await dom('fill')).ok, true);
     for (let n = 0; n < 4; n++) if ((await dom('declare-ai')).ready) break;
     const verified = await dom('verify');
