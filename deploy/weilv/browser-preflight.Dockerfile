@@ -14,10 +14,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fontconfig fonts-liberation fonts-noto-cjk fonts-wqy-microhei
 WORKDIR /opt/xiaobei/browser
 COPY browser /opt/xiaobei/browser
+# Resolve bundled browser libraries before system libraries in this diagnostic.
+# The following CI step still launches the real browser under production limits.
 RUN npm ci --ignore-scripts --registry=https://registry.npmjs.org \
     && npm run build \
     && node scripts/install-assets.mjs \
     && install -d -m 0700 /root/.camoufox \
-    && ldd /opt/xiaobei/weilv-browser-assets/libxul.so > /tmp/weilv-browser-ldd.txt \
+    && LD_LIBRARY_PATH=/opt/xiaobei/weilv-browser-assets \
+       ldd /opt/xiaobei/weilv-browser-assets/libxul.so > /tmp/weilv-browser-ldd.txt 2>&1 \
     && cat /tmp/weilv-browser-ldd.txt \
     && ! grep -F 'not found' /tmp/weilv-browser-ldd.txt
