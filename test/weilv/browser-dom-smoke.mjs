@@ -59,6 +59,19 @@ try {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     if (!ready) {
+      console.log('Fixture file hashing probe:', JSON.stringify(await page.evaluate(async () => {
+        const file = document.querySelector('input[type=file]').files[0];
+        let stage = 'array-buffer';
+        try {
+          const bytes = await file.arrayBuffer();
+          stage = 'sha256';
+          const hashed = await crypto.subtle.digest('SHA-256', bytes);
+          return {ok: true, bytes: bytes.byteLength, sha256: [...new Uint8Array(hashed)]
+            .map(byte => byte.toString(16).padStart(2, '0')).join('')};
+        } catch (error) {
+          return {ok: false, stage, name: error.name, message: error.message};
+        }
+      })));
       // This isolated fixture has only owned test bytes and a synthetic account.
       // Report enough state to distinguish event/hash and preview failures.
       console.log('Fixture upload diagnostic:', JSON.stringify(await page.evaluate(() => ({
