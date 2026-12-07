@@ -56,7 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         # 显示栈
         xvfb fluxbox x11vnc novnc websockify \
         # 浏览器运行时（camoufox Firefox）
-        libasound2 libdbus-1-3 libgtk-3-0 libxt6 libxkbcommon-x11-0 \
+        libasound2 libdbus-1-3 libgtk-3-0 libxt6 libxkbcommon-x11-0 libx11-xcb1 \
         libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
         libgbm1 libpango-1.0-0 libcairo2 libatspi2.0-0 \
         libxcomposite1 libxdamage1 libxrandr2 libxshmfence1 libpangocairo-1.0-0 \
@@ -158,7 +158,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         bash ca-certificates curl openssl \
         python3 python3-pip \
         xvfb fluxbox x11vnc novnc websockify \
-        libasound2 libdbus-1-3 libgtk-3-0 libxt6 libxkbcommon-x11-0 \
+        libasound2 libdbus-1-3 libgtk-3-0 libxt6 libxkbcommon-x11-0 libx11-xcb1 \
         libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
         libgbm1 libpango-1.0-0 libcairo2 libatspi2.0-0 \
         libxcomposite1 libxdamage1 libxrandr2 libxshmfence1 libpangocairo-1.0-0 \
