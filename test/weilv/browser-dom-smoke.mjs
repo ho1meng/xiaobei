@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {launchBrowser} from '/opt/xiaobei/browser/dist/driver/sdk.js';
+import {launchBrowser} from 'file:///opt/xiaobei/browser/dist/driver/sdk.js';
 
 const source = readFileSync('/opt/xiaobei/deploy/weilv/domestic_dom.js', 'utf8');
 // Keep valid chunk CRCs: Gecko rejects a corrupt IDAT instead of showing media.
