@@ -58,6 +58,19 @@ try {
       if ((await dom('upload-status')).ready) { ready = true; break; }
       await new Promise(resolve => setTimeout(resolve, 100));
     }
+    if (!ready) {
+      // This isolated fixture has only owned test bytes and a synthetic account.
+      // Report enough state to distinguish event/hash and preview failures.
+      console.log('Fixture upload diagnostic:', JSON.stringify(await page.evaluate(() => ({
+        secureContext: isSecureContext, hasSubtle: !!globalThis.crypto?.subtle,
+        marker: window.__weilvDraft || null,
+        selected: [...document.querySelector('input[type=file]').files]
+          .map(file => ({name: file.name, bytes: file.size})),
+        previews: [...document.querySelectorAll('.image-item img')]
+          .map(image => ({complete: image.complete, width: image.naturalWidth,
+            visible: !!image.getClientRects().length, src: image.currentSrc || image.src})),
+      }))));
+    }
     assert.equal(ready, true, platform + ' selected bytes and decoded preview must both be ready');
     assert.equal((await dom('fill')).ok, true);
     for (let n = 0; n < 4; n++) if ((await dom('declare-ai')).ready) break;
