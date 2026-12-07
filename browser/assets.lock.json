@@ -57,7 +57,8 @@
     }
   },
   "geoip": {
-    "version": "latest",
-    "releaseApi": "https://api.github.com/repos/daijro/geoip-all-in-one/releases/latest"
+    "version": "2026.12.02",
+    "url": "https://github.com/daijro/geoip-all-in-one/releases/download/2026.12.02/geoip-aio-all.mmdb",
+    "sha256": "721566468ad887f0122278ba644a4a072d342774091a05ab81258f075127d8dc"
   }
 }
