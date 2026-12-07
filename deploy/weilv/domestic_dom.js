@@ -68,9 +68,15 @@ async function ({platform, action, payload: p}) {
       input.addEventListener('change', async () => {
         try {
           const selected = [...input.files];
-          marker.selected = await Promise.all(selected.map(async file => ({name: file.name, bytes: file.size,
-            sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))]
-              .map(b => b.toString(16).padStart(2, '0')).join('')})));
+          marker.selected = await Promise.all(selected.map(async file => {
+            const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+            // Gecko Xrays forbid indexed/iterated access to a foreign TypedArray.
+            // DataView's native byte reader keeps the hash in the isolated world.
+            const view = new DataView(digest);
+            const sha256 = Array.from({length: view.byteLength}, (_, index) =>
+              view.getUint8(index).toString(16).padStart(2, '0')).join('');
+            return {name: file.name, bytes: file.size, sha256};
+          }));
         } catch { marker.uploadError = true; }
       }, {once: true});
       return {selector, ok: true};

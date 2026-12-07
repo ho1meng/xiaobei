@@ -66,8 +66,10 @@ try {
           const bytes = await file.arrayBuffer();
           stage = 'sha256';
           const hashed = await crypto.subtle.digest('SHA-256', bytes);
-          return {ok: true, bytes: bytes.byteLength, sha256: [...new Uint8Array(hashed)]
-            .map(byte => byte.toString(16).padStart(2, '0')).join('')};
+          stage = 'hex-encoding';
+          const view = new DataView(hashed);
+          return {ok: true, bytes: bytes.byteLength, sha256: Array.from({length: view.byteLength}, (_, index) =>
+            view.getUint8(index).toString(16).padStart(2, '0')).join('')};
         } catch (error) {
           return {ok: false, stage, name: error.name, message: error.message};
         }

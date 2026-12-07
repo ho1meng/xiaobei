@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {createHash, webcrypto} from 'node:crypto';
 
 const source = readFileSync(new URL('../../deploy/weilv/domestic_dom.js', import.meta.url), 'utf8');
 function fixture(platform = 'douyin') {
@@ -43,6 +44,31 @@ test('editor verifies the owner, selected media bytes, text and same draft nonce
   f.window.__weilvDraft.selected[0].sha256 = 'wrong-file';
   assert.equal((await f.run('verify')).ready, false);
   assert.equal(f.button.clicks || 0, 0);
+});
+
+test('upload hashes actual binary bytes across realms and rejects a different file', async () => {
+  for (const length of [0, 1, 55, 56, 64, 257]) {
+    const f = fixture();
+    const bytes = Buffer.from(Array.from({length}, (_, index) => index % 256));
+    const file = {name: 'owned.png', size: bytes.length,
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)};
+    let changed;
+    const input = {files: [file], addEventListener: (event, listener) => {
+      assert.equal(event, 'change'); changed = listener;
+    }};
+    const query = f.context.document.querySelectorAll;
+    f.context.document.querySelectorAll = selector => selector.startsWith('input[type="file"]') ? [input] : query(selector);
+    // WebCrypto returns an ArrayBuffer from another realm, as Gecko does.
+    f.context.crypto = webcrypto;
+    f.p.files = [{name: file.name, bytes: file.size, sha256: createHash('sha256').update(bytes).digest('hex')}];
+    const watched = await f.run('watch-upload');
+    assert.equal(watched.ok, true);
+    await changed();
+    assert.equal((await f.run('upload-status')).ready, true, 'actual selected bytes: ' + length);
+    assert.equal(f.window.__weilvDraft.selected[0].sha256, f.p.files[0].sha256);
+    f.p.files[0].sha256 = '0'.repeat(64);
+    assert.equal((await f.run('upload-status')).ready, false);
+  }
 });
 
 test('submit is unique and persists its own navigation marker before one click', async () => {
